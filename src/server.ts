@@ -215,7 +215,9 @@ export function buildServer(
         "Output: a Scan object – meta (id, status, billed, confidence, timing), document " +
         "(kind, issuing country, number, series, date of issue, date of expiry, whether it " +
         "has expired and how many days are left), holder " +
-        "(given names, surname, date of birth, sex, nationality), fields (every field read " +
+        "(given names, surname, date of birth, sex, nationality) – country codes are the " +
+        "document's own three-letter ICAO codes, each with a *_detail object giving the code " +
+        "as written, its ISO 3166-1 alpha-3 and alpha-2 and its category, fields (every field read " +
         "off the printed page, each with its own confidence), mrz (whether the " +
         "machine-readable zone checks out, why not when it does not, and its lines exactly " +
         "as read), images, quality and authenticity – plus a one-line summary of the same " +
@@ -467,28 +469,34 @@ export function buildServer(
 
   // The stored history: list what is kept, read one result back, delete one.
   //
-  // All three reach only what the API keeps, and the API keeps a scan only when
-  // it was made with a live key under a non-zero retention window — so under
-  // any sandbox key there is nothing to find. Under the PUBLIC sandbox key
+  // All three reach only what the API keeps for an account, and it keeps a scan
+  // for an account only when it was made with a live key under a non-zero
+  // retention window — so under any sandbox key there is nothing to find. The
+  // public sandbox key's own scans are written down with no account, for a
+  // year, where no key can reach them; an account's own sandbox key stores
+  // nothing. Under the PUBLIC sandbox key
   // that is known before asking, and asking would spend one of the few
   // requests an hour the key allows (see `sandboxUsage` for the same reasoning
   // on check_balance), so the answer is given here. An account's own
   // `sk_sandbox_` key is not recognisable from here as one, and the API
   // answers it the same way: an empty list and not found.
   const NO_STORED_SCANS_UNDER_SANDBOX = remote
-    ? "No API key was sent, so the public demo sandbox key is in use, and nothing made " +
-      "under it is ever stored. Send a live key as `X-Doc-Cheap-Api-Key: <key>` or " +
+    ? "No API key was sent, so the public demo sandbox key is in use. It keeps a record of " +
+      "every scan for one year, but it cannot read, list or delete what it keeps. Send a live key as `X-Doc-Cheap-Api-Key: <key>` or " +
       "`Authorization: Bearer <key>` to work with an account's stored scans."
-    : "No API key is configured, so the public demo sandbox key is in use, and nothing made " +
-      "under it is ever stored. Set DOC_CHEAP_API_KEY to a live key to work with an " +
+    : "No API key is configured, so the public demo sandbox key is in use. It keeps a record " +
+      "of every scan for one year, but it cannot read, list or delete what it keeps. Set DOC_CHEAP_API_KEY to a live key to work with an " +
       "account's stored scans.";
 
   const STORED_SCANS_SCOPE =
-    "Only scans made with a live key under a non-zero retention window are stored, and only " +
+    "Only scans made with a live key under a non-zero retention window are stored for the " +
+    "account, and only " +
     "until that window ends (retain_hours on the scan, or the account's history-retention " +
     "setting, one year by default); a scan made with retain_hours 0 was never stored. " +
-    "A key reaches its own account's scans and no other account's. Under a sandbox key – " +
-    "the public one or an account's own sk_sandbox_ key – nothing is stored.";
+    "A key reaches its own account's scans and no other account's. Under a sandbox key " +
+    "nothing can be read back: an account's own sk_sandbox_ key stores nothing, and the " +
+    "public key keeps every scan for one year, with a reduced thumbnail and the address it " +
+    "came from, where that key cannot read, list or delete it.";
 
   const ScanIdInput = z
     .string()

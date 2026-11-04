@@ -1,6 +1,6 @@
 ---
-title: Error idempotency_conflict
-description: The idempotency key was reused with a different request body. What raises it, and how to fix it.
+title: "idempotency_conflict (409): key reused, new body"
+description: "409 idempotency_conflict: this Idempotency-Key was first sent with a different body. This call did not run and cost nothing. Send it under a new key."
 type: reference
 keyword: idempotency_conflict error
 nav: idempotency_conflict

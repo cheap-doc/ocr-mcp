@@ -18,8 +18,10 @@ answer. You need no account and no key of your own.
 You need three things.
 
 1. A photograph of a document, as JPEG or PNG. Save it as `document.jpg` in the
-   directory you run the commands from. Your own passport works, and so does a
-   specimen page from an issuer's website.
+   directory you run the commands from. Use a specimen page from an issuer's
+   website or another test image, never a real document. The public sandbox key
+   keeps a record of every scan for one year
+   ([details](/concepts/data-retention-and-privacy#the-public-sandbox-key-keeps-every-scan-for-a-year)).
 2. curl, Node.js or Python 3 – whichever you already have.
 3. The public sandbox key, `sk_sandbox_public`. It is published, it costs
    nothing, and it runs the same engine a paying call runs.
@@ -108,6 +110,7 @@ invented specimen, and the long base64 crops are elided.
     "country": "GRC",
     "country_name": "Greece",
     "issuing_state": "GRC",
+    "issuing_state_detail": { "code": "GRC", "alpha3": "GRC", "alpha2": "GR", "category": "iso" },
     "type_name": "Greece - Passport",
     "type_confidence": "high",
     "number": "AM7304518",
@@ -123,7 +126,8 @@ invented specimen, and the long base64 crops are elided.
     "full_name": "PARADEIGMA ELENI SOFIA",
     "birth_date": "1994-03-08",
     "sex": "F",
-    "nationality": "GRC"
+    "nationality": "GRC",
+    "nationality_detail": { "code": "GRC", "alpha3": "GRC", "alpha2": "GR", "category": "iso" }
   },
   "fields": [],
   "mrz": {
@@ -195,8 +199,11 @@ when the scan produced nothing for it, rather than an object of nulls.
 document's own number and dates. `document.series` is `null` here because a
 Greek passport prints no separate series.
 
-Dates are ISO 8601 (`YYYY-MM-DD`). Countries are ISO 3166-1 alpha-3, with
-`country_name` beside the code for display. `document.days_remaining` counts
+Dates are ISO 8601 (`YYYY-MM-DD`). Countries are three-letter codes as the
+document writes them – ISO 3166-1 alpha-3 for almost every state – with
+`country_name` beside the code for display. `issuing_state_detail` and
+`nationality_detail` give the ISO alpha-3 and alpha-2 codes and say when a code
+is not an ISO one ([Country codes](/reference/response#country-codes)). `document.days_remaining` counts
 from the day of the scan and goes negative once the document has expired.
 
 Everything the engine read off the page is in `fields`, one entry per reading.

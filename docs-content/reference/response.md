@@ -56,6 +56,7 @@ throughout the documentation.
     "country": "GRC",
     "country_name": "Greece",
     "issuing_state": "GRC",
+    "issuing_state_detail": { "code": "GRC", "alpha3": "GRC", "alpha2": "GR", "category": "iso" },
     "type_name": "Greece - Passport",
     "type_confidence": "high",
     "number": "AM7304518",
@@ -71,7 +72,8 @@ throughout the documentation.
     "full_name": "PARADEIGMA ELENI SOFIA",
     "birth_date": "1994-03-08",
     "sex": "F",
-    "nationality": "GRC"
+    "nationality": "GRC",
+    "nationality_detail": { "code": "GRC", "alpha3": "GRC", "alpha2": "GR", "category": "iso" }
   },
   "fields": [
     { "id": "surname@0", "name": "surname", "label": "Surname", "category": "identity", "value": "PARADEIGMA", "language": "English", "confidence": "high" },
@@ -178,9 +180,10 @@ is `null` on a scan stored before the split was measured and read back later.
 | Key | Type | Meaning |
 |---|---|---|
 | `kind` | string | Document type, for example `passport` |
-| `country` | alpha-3 or null | Country of the document |
+| `country` | three-letter code or null | Country of the document |
 | `country_name` | string or null | That country's name |
-| `issuing_state` | alpha-3 or null | Issuing state |
+| `issuing_state` | three-letter code or null | Issuing state |
+| `issuing_state_detail` | country code detail or null | The issuing state's code resolved; see [Country codes](#country-codes) |
 | `type_name` | string or null | The full type name, for example `Greece - Passport` |
 | `type_confidence` | band | How strongly the type match is backed |
 | `number` | string or null | The document number, as printed |
@@ -217,14 +220,84 @@ result carries it, and no engine result is kept.
 | `full_name` | string or null |
 | `birth_date` | date or null |
 | `sex` | `M`, `F`, `X` or null |
-| `nationality` | alpha-3 code or null |
+| `nationality` | three-letter code or null |
+| `nationality_detail` | country code detail or null |
 
 A name never contains a line break. A document that prints the holder's names
 across two lines yields one value with a single space between them, in every
 script. A scan stored before that rule existed is repaired when it is read back.
 
+`nationality_detail` resolves `nationality` the way `issuing_state_detail`
+resolves the issuing state; see [Country codes](#country-codes).
+
 `holder` carries the merged Latin reading. The national-script spelling is an
 entry of `fields`, not a second set of keys here.
+
+## Country codes
+
+A document names its issuing state and its holder's nationality with the codes
+of ICAO Doc 9303 Part 3. That is the standard for machine-readable travel
+documents.
+Almost every one of them is the ISO 3166-1 alpha-3 code, but not all:
+
+- Germany writes the single letter `D` (`D<<` in the machine-readable zone).
+- British nationality classes have codes of their own: `GBD`, `GBN`, `GBO`,
+  `GBP`, `GBS`.
+- Kosovo is `RKS`, which ISO does not list.
+- The United Nations and other organisations that issue travel documents have
+  codes such as `UNO`, `UNA`, `UNK`, `EUE` and `XPO`.
+- A stateless person is `XXA`, a refugee `XXB` or `XXC`, an unspecified
+  nationality `XXX`.
+- Specimen documents use `UTO`, a fictional state.
+
+`country`, `issuing_state` and `nationality` stay three-letter codes. `D` is
+given as `DEU`; every other code is given as the document writes it, so `GBD`
+stays `GBD` and `XXA` stays `XXA`. Do not assume these fields are always ISO.
+
+`document.issuing_state_detail` and `holder.nationality_detail` say exactly
+what the code is:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `code` | string | The code as the document writes it, without the `<` filler: `D`, `GBD`, `GRC` |
+| `alpha3` | ISO alpha-3 or null | The ISO 3166-1 alpha-3 code of the state it stands for |
+| `alpha2` | ISO alpha-2 or null | The ISO 3166-1 alpha-2 code of the same state |
+| `category` | string | What kind of code it is |
+
+A German passport:
+
+```json
+{ "code": "D", "alpha3": "DEU", "alpha2": "DE", "category": "icao_variant" }
+```
+
+A British Overseas Territories citizen:
+
+```json
+{ "code": "GBD", "alpha3": "GBR", "alpha2": "GB", "category": "british_nationality" }
+```
+
+`category` is one of:
+
+| Value | Codes | `alpha3` / `alpha2` |
+|---|---|---|
+| `iso` | any ISO 3166-1 alpha-3 code | the code itself and its alpha-2 |
+| `icao_variant` | `D` | `DEU` / `DE` |
+| `british_nationality` | `GBD`, `GBN`, `GBO`, `GBP`, `GBS` | `GBR` / `GB` |
+| `kosovo` | `RKS` | null |
+| `united_nations` | `UNO`, `UNA`, `UNK` | null |
+| `organization` | `EUE`, `XBA`, `XIM`, `XCC`, `XCE`, `XCO`, `XEC`, `XPO`, `XES`, `XMP`, `XOM`, `XDC`, `IAO` | null |
+| `stateless` | `XXA` | null |
+| `refugee` | `XXB`, `XXC` | null |
+| `unspecified` | `XXX` | null |
+| `deprecated` | `ANT`, `NTZ` | null |
+| `specimen` | `UTO` | null |
+| `unknown` | a code on none of these lists | null |
+
+Key on `alpha3` when you need an ISO state, and on `category` when you need to
+tell a stateless person or a refugee from a citizen. The code as written comes
+from the machine-readable zone when the document has one, and from the printed
+page otherwise. A detail is `null` when no code was read. It is also present on
+a scan read back from storage.
 
 ## fields
 

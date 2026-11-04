@@ -11,6 +11,46 @@ section: Changelog
 Dated, public record of changes to the API and its documentation. The most
 recent change is first.
 
+## 2026-11-04 – 1.85.3, the two sandbox keys described apart
+
+Several pages said that nothing is stored under a sandbox key, without telling
+the two keys apart. The public sandbox key, `sk_sandbox_public`, keeps a record
+of every scan for one year, with a reduced thumbnail and the address it came
+from, and that key cannot read, list or delete it. An account's own sandbox
+key stores nothing. The integration guides, the first-recognition tutorial and
+the tool descriptions now say so, and ask for test images only, never a
+real document. [Data retention and
+privacy](/concepts/data-retention-and-privacy#the-public-sandbox-key-keeps-every-scan-for-a-year)
+has the details.
+
+## 2026-10-13 – 1.73.0, the API's bare address opens the documentation
+
+`https://api.doc.cheap/` now answers `301 Moved Permanently` to
+`https://doc.cheap/docs`, so a person who types the API's address into a
+browser lands on the documentation instead of a `not_found` error. Only the
+bare origin moved: `/v1/...`, `/healthz` and every other path answer exactly as
+before.
+
+## 2026-10-11 – 1.72.0, country codes as the document writes them
+
+A passport's machine-readable zone writes country codes by ICAO Doc 9303, which
+is almost, but not quite, ISO 3166-1 alpha-3. Germany writes `D`, British
+passports carry five nationality codes of their own such as `GBD`, and stateless
+persons, refugees, the United Nations and a few organisations have codes ISO
+does not have.
+
+`document.issuing_state_detail` and `holder.nationality_detail` are new. Each
+gives the code as written, its ISO 3166-1 `alpha3` and `alpha2` (`null` when
+ISO has none) and a `category` such as `iso`, `icao_variant`,
+`british_nationality`, `stateless` or `refugee`.
+[Country codes](/reference/response#country-codes) has the full list.
+
+A fix comes with it: a German document used to give `null` in
+`document.issuing_state` and `holder.nationality`, because `D` is not three
+letters. Both now say `DEU`. Every other code is returned exactly as before,
+ICAO-only codes such as `GBD` and `XXA` included, so code that reads those
+fields keeps working.
+
 ## 2026-10-09 – 1.69.1, the public sandbox key keeps its scans for a year
 
 The documentation now says what the public sandbox key, `sk_sandbox_public`,

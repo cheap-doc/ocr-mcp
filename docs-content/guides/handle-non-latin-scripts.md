@@ -189,7 +189,9 @@ A transliteration is not reversible. `PARADEIGMA` does not carry enough to
 reconstruct `ΠΑΡΑΔΕΙΓΜΑ`, which is why both readings are published rather than
 one.
 
-`document.country` is the ISO 3166-1 alpha-3 code and is what to key on.
+`document.country` is the three-letter country code and is what to key on;
+`document.issuing_state_detail.alpha3` is the same state as a strict ISO 3166-1
+code ([Country codes](/reference/response#country-codes)).
 `document.country_name` is a name for a person to read, and a name is not a
 stable identifier.
 

@@ -1,6 +1,6 @@
 {
   "name": "@doc-cheap/mcp",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "MCP server for passport, ID and MRZ recognition via the doc.cheap API – Free: 100 documents every month, then $0.01 each",
   "license": "MIT",
   "homepage": "https://doc.cheap/docs/guides/use-the-mcp-server",
@@ -45,7 +45,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modelcontextprotocol/sdk": "1.31.0",
     "@sentry/node": "10.73.0",
     "zod": "4.5.4"
   },

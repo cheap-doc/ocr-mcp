@@ -21,7 +21,14 @@ import { ScanId, ScanStatus, ScanTiming } from "./reading.ts";
 const CountryCode = z
   .string()
   .regex(/^[A-Z]{3}$/)
-  .meta({ description: "ISO 3166-1 alpha-3 country code.", example: "GRC" });
+  .meta({
+    description:
+      "Three-letter country code as the document writes it (ICAO Doc 9303): the ISO 3166-1 " +
+      "alpha-3 code for almost every state, Germany's `D` given as `DEU`, and the ICAO codes " +
+      "ISO lacks (for example `GBD`, `RKS`, `XXA`) passed through as read. The matching " +
+      "`*_detail` object says which of these it is.",
+    example: "GRC",
+  });
 
 const IsoDate = z.iso.date().meta({ description: "Calendar date, ISO-8601 (`YYYY-MM-DD`)." });
 const IsoDateTime = z.iso
@@ -51,6 +58,76 @@ export const FieldCategory = z
     description: "Which group of the report a field belongs to.",
   });
 export type FieldCategory = z.infer<typeof FieldCategory>;
+
+export const CountryCodeCategory = z
+  .enum([
+    "iso",
+    "icao_variant",
+    "british_nationality",
+    "kosovo",
+    "united_nations",
+    "organization",
+    "stateless",
+    "refugee",
+    "unspecified",
+    "deprecated",
+    "specimen",
+    "unknown",
+  ])
+  .meta({
+    id: "CountryCodeCategory",
+    description:
+      "What a document's country code is. `iso`: an ISO 3166-1 alpha-3 code. " +
+      "`icao_variant`: an ICAO spelling of an ISO state (`D` for Germany). " +
+      "`british_nationality`: a British nationality class (`GBD`, `GBN`, `GBO`, `GBP`, `GBS`). " +
+      "`kosovo`: `RKS`, which ISO does not list. `united_nations`: `UNO`, `UNA`, `UNK`. " +
+      "`organization`: an issuing authority that is not a state (`EUE`, `XPO`, `IAO` and the " +
+      "other `X..` codes of ICAO Doc 9303). `stateless`: `XXA`. `refugee`: `XXB`, `XXC`. " +
+      "`unspecified`: `XXX`. `deprecated`: a code ISO has withdrawn (`ANT`, `NTZ`). " +
+      "`specimen`: `UTO`, the fictional state of specimen documents. `unknown`: a code in " +
+      "none of these lists.",
+  });
+export type CountryCodeCategory = z.infer<typeof CountryCodeCategory>;
+
+export const CountryCodeDetail = z
+  .object({
+    code: z
+      .string()
+      .regex(/^[A-Z]{1,3}$/)
+      .meta({
+        description:
+          "The code as the document writes it, without the zone's `<` filler: `D` for " +
+          "Germany, `GBD` for a British Overseas Territories citizen.",
+        example: "D",
+      }),
+    alpha3: z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .nullable()
+      .meta({
+        description:
+          "The ISO 3166-1 alpha-3 code of the state the code stands for, or null when ISO " +
+          "has none (Kosovo, organisations, stateless persons, refugees, specimens, unknown " +
+          "codes).",
+        example: "DEU",
+      }),
+    alpha2: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .nullable()
+      .meta({
+        description: "The ISO 3166-1 alpha-2 code of the same state, or null with `alpha3`.",
+        example: "DE",
+      }),
+    category: CountryCodeCategory,
+  })
+  .meta({
+    id: "CountryCodeDetail",
+    description:
+      "A document's country code resolved: the code as written, its ISO 3166-1 codes when " +
+      "ISO has them, and what kind of code it is.",
+  });
+export type CountryCodeDetail = z.infer<typeof CountryCodeDetail>;
 
 // One extracted field, re-keyed to our vocabulary. Any engine field the
 // vocabulary does not map still appears here, slugged — the field set is open,
@@ -110,7 +187,12 @@ export const ScanMeta = z
     }),
     id: ScanId,
     status: ScanStatus,
-    billed: z.boolean().meta({ description: "Whether this scan was charged to the balance." }),
+    billed: z.boolean().meta({
+      description:
+        "Whether the scan met the billing rule. On a live key, `true` means one credit was " +
+        "charged. On a sandbox key nothing is ever charged, and the flag only shows whether " +
+        "the same scan would have been.",
+    }),
     confidence: ConfidenceBand.meta({
       description:
         "How strongly the recognition backs this reading as a whole. Each entry of `fields` " +
@@ -131,7 +213,7 @@ export const ScanDocument = z
     kind: z.string().min(1).meta({ description: "Document type, e.g. `passport`." }),
     country: CountryCode.nullable().meta({
       description:
-        "The state that issued the document, ISO 3166-1 alpha-3. The same reading as " +
+        "The state that issued the document, as its three-letter code. The same reading as " +
         "`issuing_state` under the name most callers filter on; null when nothing was read.",
     }),
     country_name: z.string().nullable().meta({
@@ -140,8 +222,13 @@ export const ScanDocument = z
     }),
     issuing_state: CountryCode.nullable().meta({
       description:
-        "The issuing state, ISO 3166-1 alpha-3 – the same reading as `country`, under the " +
-        "name the machine-readable zone gives it.",
+        "The issuing state, the three-letter code the document writes – the same reading as " +
+        "`country`, under the name the machine-readable zone gives it.",
+    }),
+    issuing_state_detail: CountryCodeDetail.nullable().meta({
+      description:
+        "The issuing state's code resolved: as written, as ISO 3166-1 alpha-3 and alpha-2, " +
+        "and its category. Null when no code was read.",
     }),
     type_name: z
       .string()
@@ -225,8 +312,14 @@ export const ScanHolder = z
       }),
     nationality: CountryCode.nullable().meta({
       description:
-        "The holder's nationality, ISO 3166-1 alpha-3. Null when none was read; it is not " +
-        "assumed from the issuing state.",
+        "The holder's nationality, the three-letter code the document writes. Null when none " +
+        "was read; it is not assumed from the issuing state.",
+    }),
+    nationality_detail: CountryCodeDetail.nullable().meta({
+      description:
+        "The nationality code resolved: as written, as ISO 3166-1 alpha-3 and alpha-2, and its " +
+        "category – `stateless` or `refugee` for a holder without a nationality. Null when no " +
+        "code was read.",
     }),
   })
   .meta({ id: "ScanHolder" });

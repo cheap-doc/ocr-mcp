@@ -7,7 +7,7 @@
 
 Give your assistant a passport, national ID card or driver's licence and get the
 printed fields back as structured JSON – **$0.01 per recognised document**, and
-free to try before you register. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month.
+free to try before you register. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document.
 
 An [MCP](https://modelcontextprotocol.io) server over stdio, for Claude Desktop,
 Claude Code, Cursor, VS Code, Gemini CLI, Windsurf, Kiro and any other MCP
@@ -25,7 +25,7 @@ npx -y @doc-cheap/mcp
 login: send your key as `X-Doc-Cheap-Api-Key: sk_live_your_key` or
 `Authorization: Bearer sk_live_your_key` – the named header wins when both are
 sent, and an `Authorization` that is not a doc.cheap key is ignored rather than
-passed on. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. The
+passed on. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document. The
 hosted server cannot read files on your machine, so `scan_document` takes the
 image as `image_base64` or `image_url`; `image_path` is for the local server
 only.
@@ -76,7 +76,7 @@ VS Code, `.vscode/mcp.json` (the key is asked for once and stored by VS Code):
 
 ## Install locally
 
-Set `DOC_CHEAP_API_KEY` to your key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. The sandbox key has no balance.
+Set `DOC_CHEAP_API_KEY` to your key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document. The sandbox key has no balance.
 
 ### Claude Desktop – one-click extension
 
@@ -250,7 +250,9 @@ It answers with the whole `Scan` as structured JSON – `meta` (id, status,
 `billed`, confidence, timing), `document` (kind, issuing country, number,
 series, date of issue, date of expiry, whether it has expired and how many days
 are left), `holder` (given names, surname, date of
-birth, sex, nationality), `fields` (every field read off the printed page, each
+birth, sex, nationality; each country code comes with a `*_detail` object
+holding the code as the document writes it, its ISO 3166-1 alpha-3 and alpha-2
+and its category), `fields` (every field read off the printed page, each
 with its own confidence), `mrz` (whether the machine-readable zone checks out,
 why not when it does not, and its lines exactly as read), `images`, `quality`
 and `authenticity` – and a one-line summary of the same result:
@@ -293,8 +295,10 @@ A result is stored only when the scan was made with a live key under a
 non-zero retention window – `retain_hours` on the call, or the account's
 history-retention setting (one year by default) when the call named none – and
 only until that window ends. A key reaches its own account's scans and no
-other's. Under a sandbox key nothing is stored, so the list is empty and a
-lookup or a deletion finds nothing; with the public sandbox key the server
+other's. Under a sandbox key nothing can be read back: an account's own sandbox key stores nothing, and the public key
+`sk_sandbox_public` keeps every scan for one year, with a reduced thumbnail and the
+address it came from, where that key cannot reach it. So the list is
+empty and a lookup or a deletion finds nothing; with the public sandbox key the server
 says so without calling the API. None of the three charges a credit.
 
 `list_scans` returns the stored scans, newest first, one page at a time:
@@ -356,7 +360,7 @@ looks one up by its path. Reading one makes no network call.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DOC_CHEAP_API_KEY` | `sk_sandbox_public` | Your API key. Unset uses the public sandbox key: 10 free recognised documents per address in all, at most 10 requests per address an hour, no balance. |
+| `DOC_CHEAP_API_KEY` | `sk_sandbox_public` | Your API key. Unset uses the public sandbox key: 10 free recognised documents per address in all, at most 10 requests per address an hour, no balance; use test images only, never a real document. |
 | `DOC_CHEAP_API_BASE` | `https://api.doc.cheap` | Base URL of the API. Only set this to reach another deployment. |
 | `DOC_CHEAP_DOCS_BASE` | `https://doc.cheap/docs` | Base URL used to build documentation links. |
 | `DOC_CHEAP_DOCS_DIR` | the copy inside the package | Override the directory `search_docs` reads. |
@@ -396,7 +400,7 @@ When it calls the doc.cheap API it identifies itself in the request's
 `User-Agent`, the way any HTTP client does:
 
 ```
-doc-cheap-mcp/0.3.10 (claude-code/1.4.2)
+doc-cheap-mcp/0.3.11 (claude-code/1.4.2)
 ```
 
 The first half is this package and its version. The second half is **the name
@@ -408,7 +412,7 @@ actually are. It is never used to change what the server does, and nothing else
 about you, your prompts, your files or your images travels with it.
 
 **Switching it off:** set `DO_NOT_TRACK=1` in the server's environment. The
-request then carries `doc-cheap-mcp/0.3.10` and nothing more – no client name, no
+request then carries `doc-cheap-mcp/0.3.11` and nothing more – no client name, no
 client version, no `baggage` header – and everything else works identically.
 
 Your API key already identifies your account to the API; that is what a key is

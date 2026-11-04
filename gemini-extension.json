@@ -1,6 +1,6 @@
 {
   "name": "doc-cheap",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "mcpServers": {
     "doc-cheap": {
       "command": "npx",
