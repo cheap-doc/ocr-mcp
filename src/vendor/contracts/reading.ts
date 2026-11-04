@@ -56,7 +56,10 @@ export const ScanIdParam = scanIdPattern.meta({
 const CountryCode = z
   .string()
   .regex(/^[A-Z]{3}$/)
-  .meta({ description: "ISO 3166-1 alpha-3 country code.", example: "GRC" });
+  .meta({
+    description: "Three-letter country code: ISO 3166-1 alpha-3, or an ICAO Doc 9303 code.",
+    example: "GRC",
+  });
 
 const IsoDate = z.iso.date().meta({ description: "Calendar date, ISO-8601 (`YYYY-MM-DD`)." });
 const IsoDateTime = z.iso
@@ -384,7 +387,12 @@ export const ScanReading = z
   .object({
     id: ScanId,
     status: ScanStatus,
-    billed: z.boolean().meta({ description: "Whether this scan was charged to the balance." }),
+    billed: z.boolean().meta({
+      description:
+        "Whether the scan met the billing rule. On a live key, `true` means one credit was " +
+        "charged. On a sandbox key nothing is ever charged, and the flag only shows whether " +
+        "the same scan would have been.",
+    }),
     confidence: z.number().min(0).max(1).nullable(),
     duration_ms: z
       .number()
@@ -425,7 +433,12 @@ export const ScanSummary = z
   .object({
     id: ScanId,
     status: ScanStatus,
-    billed: z.boolean().meta({ description: "Whether this scan was charged to the balance." }),
+    billed: z.boolean().meta({
+      description:
+        "Whether the scan met the billing rule. On a live key, `true` means one credit was " +
+        "charged. On a sandbox key nothing is ever charged, and the flag only shows whether " +
+        "the same scan would have been.",
+    }),
     duration_ms: z.number().int().min(0).meta({
       description: "Server-side processing time of the scan in milliseconds.",
     }),

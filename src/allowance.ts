@@ -11,4 +11,5 @@
 export const SANDBOX_ALLOWANCE =
   "Without a key, the public sandbox key is used. It gives 10 free recognised documents per " +
   "address in all, and at most 10 requests per address an hour, whatever their answer. " +
-  "Registering gives 100 free documents every month.";
+  "Registering gives 100 free documents every month. Use test images only, never a real " +
+  "document.";

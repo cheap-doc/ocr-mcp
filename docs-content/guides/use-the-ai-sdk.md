@@ -69,7 +69,7 @@ the same three options:
 
 Without a key, the public sandbox key is used. It gives 10 free recognized
 documents per address in all, and at most 10 requests per address an hour,
-whatever their answer. Registering gives 100 free documents every month. See
+whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document. See
 [from sandbox to live](/start/from-sandbox-to-live) for the switch.
 
 ## The tools
@@ -95,8 +95,10 @@ address is refused, and so is a redirect to one.
 
 A result is stored only when the scan was made with a live key under a
 non-zero [retention window](/guides/control-history-retention). Under a sandbox
-key nothing is stored, so `getScan` and `deleteScan` answer `not_found` and
-`listScans` is empty.
+key nothing can be read back. An account's own sandbox key stores nothing. The public key
+`sk_sandbox_public` keeps every scan for one year, with a reduced thumbnail and the
+address it came from, where that key cannot reach it. Under either one, `getScan` and
+`deleteScan` answer `not_found` and `listScans` is empty.
 
 ## What the model sees
 

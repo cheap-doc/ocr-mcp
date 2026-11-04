@@ -27,7 +27,7 @@ login is needed. Send your key as `X-Doc-Cheap-Api-Key: sk_live_your_key` or
 `Authorization: Bearer sk_live_your_key`. The named header wins when both are
 sent. That suits a client or proxy that uses `Authorization` for its own login.
 An `Authorization` that does not carry a doc.cheap key is ignored, never passed
-on. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month.
+on. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document.
 
 The hosted server cannot read files on your machine, so `scan_document` takes
 the image as `image_base64` or `image_url` there.
@@ -56,7 +56,7 @@ Connectors, as a custom connector with that URL.
 ## Install it
 
 The package is `@doc-cheap/mcp`, and every client below starts it with `npx`.
-Set `DOC_CHEAP_API_KEY` to your key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. The sandbox key has no
+Set `DOC_CHEAP_API_KEY` to your key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document. The sandbox key has no
 balance.
 
 ### Claude Desktop, Cursor and Windsurf
@@ -150,7 +150,7 @@ Everything is optional, and every default is a working setting.
 | `DOC_CHEAP_IMAGE_ROOT` | Unset, which disables `image_path` | The one directory local images may be read from |
 | `DOC_CHEAP_SENTRY_DSN` | Unset, which reports nothing | Where failures are reported, if you want them reported |
 
-With no key set, the server uses the public sandbox key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. It has no
+With no key set, the server uses the public sandbox key. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document. It has no
 balance to report, so `check_balance` answers without calling the API.
 
 ## Use the six tools
@@ -198,8 +198,11 @@ server, so it works with no network.
 `list_scans`, `get_scan` and `delete_scan` work with the scans the account has
 stored. A scan is stored only when it was made with a live key under a
 non-zero retention window, and only until that window ends. A key reaches its
-own account's scans and no other's. Under a sandbox key nothing is stored:
-the list is empty, and a lookup or a deletion answers `not_found`. None of the
+own account's scans and no other's. Under a sandbox key nothing can be read
+back. An account's own sandbox key stores nothing. The public key
+`sk_sandbox_public` keeps every scan for one year, with a reduced thumbnail and the
+address it came from, where that key cannot reach it. Under either one the list is
+empty, and a lookup or a deletion answers `not_found`. None of the
 three charges a credit.
 
 - `list_scans` takes an optional `limit` from 1 to 100, defaulting to 20, and
@@ -338,3 +341,7 @@ diagnostic to standard error, because standard output belongs to the protocol.
   `check_balance` reads.
 - [API keys and sessions](/concepts/api-keys-and-sessions) – which key to give
   it.
+- [Letting an agent read identity documents over MCP](https://doc.cheap/blog/agent-read-identity-documents-mcp)
+  – the same setup as a walk-through, up to keeping a batch's cost in hand.
+- [The MCP specification of 2026-07-28 for tool servers](https://doc.cheap/blog/mcp-2026-07-28-stateless-tool-servers)
+  – what that revision changes for a server that reads documents.

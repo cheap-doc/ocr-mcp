@@ -165,11 +165,17 @@ print(scan["meta"]["reference"], scan["images"]["main_photo"])
 `document` and `holder` carry the curated values, and each is `null` as a whole
 when the scan produced nothing for it.
 
-- `document` – `kind`, `country`, `country_name`, `issuing_state`, `type_name`,
-  `type_confidence`, `number`, `series`, `issue_date`, `expiry_date`,
-  `is_expired` and `days_remaining`.
-- `holder` – `given_names`, `surname`, `full_name`, `birth_date`, `sex` and
-  `nationality`.
+- `document` – `kind`, `country`, `country_name`, `issuing_state`,
+  `issuing_state_detail`, `type_name`, `type_confidence`, `number`, `series`,
+  `issue_date`, `expiry_date`, `is_expired` and `days_remaining`.
+- `holder` – `given_names`, `surname`, `full_name`, `birth_date`, `sex`,
+  `nationality` and `nationality_detail`.
+
+The country codes are the ones the passport writes. A German passport writes
+`D`, which `issuing_state` gives as `DEU`; a code ISO does not have, such as
+`GBD` or `XXA`, is given as it is. The two `*_detail` objects carry the code as
+written, its ISO alpha-3 and alpha-2 codes, and what kind of code it is
+([Country codes](/reference/response#country-codes)).
 
 Everything the engine read off the printed page is in `fields`, one entry per
 reading. The document number is there too, under `document_number`, beside

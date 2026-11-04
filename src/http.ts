@@ -541,6 +541,18 @@ export function createMcpHttpServer(options: HttpServerOptions): Server {
         finish({});
         return;
       }
+      // The endpoint's path written twice, as a directory that glues `/mcp`
+      // onto the full endpoint URL produces. A crawler follows it with GET, and
+      // GET on the endpoint itself is a 405, so the address is sent on to the
+      // page that explains how to connect rather than to the endpoint.
+      if (path === "/mcpmcp" && (request.method === "GET" || request.method === "HEAD")) {
+        response.writeHead(301, {
+          location: `${options.config.docsBase}/guides/use-the-mcp-server`,
+        });
+        response.end();
+        finish({});
+        return;
+      }
       sendJson(response, 404, { error: "not_found", endpoint: MCP_PATH });
       finish({});
     };

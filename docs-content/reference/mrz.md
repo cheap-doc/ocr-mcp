@@ -80,6 +80,13 @@ Whichever format it is, the zone fills the same values once it is read.
 The personal number comes from the zone's optional-data field, which TD2 does
 not carry.
 
+The zone's country codes follow ICAO Doc 9303, not ISO 3166-1. Germany is `D`,
+padded to `D<<`, and a few codes exist only in ICAO: British nationality
+classes, Kosovo, the United Nations, organisations, stateless persons, refugees
+and specimens. `document.issuing_state_detail` and `holder.nationality_detail`
+keep each code as the zone writes it beside its ISO codes
+([Country codes](/reference/response#country-codes)).
+
 **No format encodes a date of issue.** The `issue_date` field is therefore
 always a reading of the printed page. It is absent on a document whose visual
 zone was not read, even when every check digit passed.
