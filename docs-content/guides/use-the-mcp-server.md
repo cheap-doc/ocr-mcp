@@ -53,6 +53,14 @@ In VS Code, `.vscode/mcp.json` gives the entry `"type": "http"` and the same
 `url` and `headers`. In Claude Desktop and claude.ai, add it under Settings,
 Connectors, as a custom connector with that URL.
 
+### In one click
+
+[Add to VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522doc-cheap%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.doc.cheap%252Fmcp%2522%257D) and
+[Add to Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=doc-cheap&config=eyJ1cmwiOiJodHRwczovL21jcC5kb2MuY2hlYXAvbWNwIn0=)
+are each client's own install link for this hosted server. Each one asks before
+it adds anything. Without a key it runs on the public sandbox key; to use your
+own, add the header shown above.
+
 ## Install it
 
 The package is `@doc-cheap/mcp`, and every client below starts it with `npx`.

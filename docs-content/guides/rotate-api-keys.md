@@ -51,8 +51,8 @@ Wait for the old key to go quiet before step 3, and the rotation costs no
 failed call.
 
 > **Warning.** The **Rotate** action in the dashboard is not this procedure. It
-> withdraws the old secret at once and issues the replacement in the same step,
-> so every caller still holding the old one starts failing. Use it when a key
+> withdraws the old secret at once and issues the replacement in the same step:
+> every caller still holding the old one starts failing. Use it when a key
 > has leaked and the leak matters more than the gap.
 
 ## Verify the new key before you revoke anything

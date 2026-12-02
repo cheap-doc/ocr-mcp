@@ -82,7 +82,7 @@ moment finds the result.
 A claim whose request died mid-flight would otherwise hold the key forever.
 Past **10 minutes** with no result attached, it counts as abandoned and the next
 caller takes it over. That is far longer than any request can legitimately run,
-so a slow scan is never mistaken for a dead one.
+and a slow scan is therefore never mistaken for a dead one.
 
 ## How long a key is remembered
 
