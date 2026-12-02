@@ -6,8 +6,9 @@
 [![npm](https://img.shields.io/npm/v/@doc-cheap/mcp)](https://www.npmjs.com/package/@doc-cheap/mcp)
 
 Give your assistant a passport, national ID card or driver's licence and get the
-printed fields back as structured JSON – **$0.01 per recognised document**, and
-free to try before you register. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document.
+printed fields back as structured JSON, with the machine-readable zone (MRZ)
+checked – **100 free recognitions every month** with a registered key, and free
+to try before you register. Without a key, the public sandbox key is used. It gives 10 free recognised documents per address in all, and at most 10 requests per address an hour, whatever their answer. Registering gives 100 free documents every month. Use test images only, never a real document.
 
 An [MCP](https://modelcontextprotocol.io) server over stdio, for Claude Desktop,
 Claude Code, Cursor, VS Code, Gemini CLI, Windsurf, Kiro and any other MCP
@@ -214,8 +215,18 @@ https://kiro.dev/launch/mcp/add?name=doc-cheap&config=%7B%22command%22%3A%22npx%
 
 ### Claude Code plugin
 
-The repository carries `.claude-plugin/plugin.json`, so it installs as a Claude
-Code plugin rather than as a hand-written server entry.
+The repository is also a Claude Code plugin marketplace with one plugin,
+`doc-cheap`. The plugin connects the hosted server above, with no key, and adds
+a skill that tells the agent when to call each tool. In a Claude Code session:
+
+```
+/plugin marketplace add https://gitlab.com/doccheap/ocr-mcp
+/plugin install doc-cheap@doc-cheap
+```
+
+The plugin sends no key, so it runs on the public sandbox key. For a live key,
+add the hosted server with your key as shown under "Hosted – nothing to
+install".
 
 Every client starts the server as a process, so an edited configuration takes
 effect on the client's next launch.
@@ -261,7 +272,7 @@ and `authenticity` – and a one-line summary of the same result:
 Scan 01a0af18-cd8d-7a61-9f2d-4c7b8e105da3 · recognized · passport (GRC) · PARADEIGMA ELENI SOFIA · billed · 684 ms
 ```
 
-One recognised document costs one credit, $0.01. An unreadable image, an empty
+One recognised document costs one credit. An unreadable image, an empty
 frame or an unsupported type costs nothing, and `meta.billed` says which
 happened. Sending the same `idempotency_key` again returns the first result
 rather than recognising and charging a second time.
@@ -400,7 +411,7 @@ When it calls the doc.cheap API it identifies itself in the request's
 `User-Agent`, the way any HTTP client does:
 
 ```
-doc-cheap-mcp/0.3.11 (claude-code/1.4.2)
+doc-cheap-mcp/0.3.12 (claude-code/1.4.2)
 ```
 
 The first half is this package and its version. The second half is **the name
@@ -412,7 +423,7 @@ actually are. It is never used to change what the server does, and nothing else
 about you, your prompts, your files or your images travels with it.
 
 **Switching it off:** set `DO_NOT_TRACK=1` in the server's environment. The
-request then carries `doc-cheap-mcp/0.3.11` and nothing more – no client name, no
+request then carries `doc-cheap-mcp/0.3.12` and nothing more – no client name, no
 client version, no `baggage` header – and everything else works identically.
 
 Your API key already identifies your account to the API; that is what a key is

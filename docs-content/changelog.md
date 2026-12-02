@@ -5,6 +5,7 @@ type: reference
 keyword: doc.cheap changelog
 nav: Changelog
 section: Changelog
+robots: noindex,follow
 ---
 # Changelog
 

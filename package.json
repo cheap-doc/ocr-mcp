@@ -1,7 +1,7 @@
 {
   "name": "@doc-cheap/mcp",
-  "version": "0.3.11",
-  "description": "MCP server for passport, ID and MRZ recognition via the doc.cheap API – Free: 100 documents every month, then $0.01 each",
+  "version": "0.3.12",
+  "description": "MCP server that reads a passport, national ID card or driver's licence image into structured JSON fields, with the machine-readable zone (MRZ) checked – 100 free recognitions every month",
   "license": "MIT",
   "homepage": "https://doc.cheap/docs/guides/use-the-mcp-server",
   "repository": {

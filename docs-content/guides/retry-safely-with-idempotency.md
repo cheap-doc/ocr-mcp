@@ -224,7 +224,7 @@ transients, and two of them say the key itself has to change.
 ## Why a replay can become unavailable
 
 A replay returns the stored result of the first call. When nothing was stored,
-there is nothing to return, and the answer is
+nothing can be returned, and the answer is
 `idempotency_replay_unavailable` rather than a silent re-run.
 
 That is what `retain_hours: 0` does: it writes no row at all. If you want

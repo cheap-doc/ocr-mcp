@@ -63,7 +63,7 @@ them.
 2. **The primary language.** Failing that, the low 10 bits of the value name a
    primary language, and the rest select a sublanguage – a region or a script.
    A sublanguage nobody has assigned still belongs to its language, and saying
-   so is true. 135 primary languages are tabulated for this step.
+   that is true. 135 primary languages are tabulated for this step.
 3. **A literal.** When even the family is unknown, the answer is
    `Language 0x0ABC`, naming the identifier in the hexadecimal the reference is
    written in.

@@ -280,7 +280,7 @@ Send each side as its own scan and merge the two results in your own code:
 
 `meta.status` says how far the engine got, and a failure to recognize is a `200`
 rather than an error. Re-photograph and retry on `no_document_found` or
-`unreadable`; there is nothing to retry on `unsupported_document`. An HTTP
+`unreadable`; a retry on `unsupported_document` gets the same answer. An HTTP
 error is a different thing entirely, and
 [handle errors](/guides/handle-errors) has the table.
 

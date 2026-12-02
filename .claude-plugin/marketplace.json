@@ -1,0 +1,15 @@
+{
+  "name": "doc-cheap",
+  "description": "doc.cheap's Claude Code plugin: read passports, ID cards and driver's licences from an image",
+  "owner": {
+    "name": "doc.cheap",
+    "url": "https://doc.cheap"
+  },
+  "plugins": [
+    {
+      "name": "doc-cheap",
+      "source": "./",
+      "description": "Read passports, national ID cards and driver's licences from an image through doc.cheap's hosted MCP server"
+    }
+  ]
+}

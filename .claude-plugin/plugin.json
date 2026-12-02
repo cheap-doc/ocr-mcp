@@ -1,19 +1,15 @@
 {
   "name": "doc-cheap",
   "displayName": "doc.cheap document recognition",
-  "version": "0.3.11",
-  "description": "Recognise passports, ID cards and driver's licences from an image – Free: 100 documents every month, then $0.01 each",
-  "homepage": "https://doc.cheap/docs/guides/use-the-mcp-server",
+  "version": "0.3.12",
+  "description": "Read passports, national ID cards and driver's licences from an image through doc.cheap's hosted MCP server – 100 free recognitions every month with a registered key",
+  "author": {
+    "name": "doc.cheap",
+    "url": "https://doc.cheap"
+  },
+  "homepage": "https://doc.cheap/mcp",
   "repository": "https://gitlab.com/doccheap/ocr-mcp",
   "license": "MIT",
-  "keywords": ["ocr", "passport", "id-document", "mrz", "identity-verification", "kyc"],
-  "mcpServers": {
-    "doc-cheap": {
-      "command": "npx",
-      "args": ["-y", "@doc-cheap/mcp"],
-      "env": {
-        "DOC_CHEAP_API_KEY": "${DOC_CHEAP_API_KEY}"
-      }
-    }
-  }
+  "privacyPolicyUrl": "https://doc.cheap/privacy",
+  "keywords": ["ocr", "passport", "id-document", "mrz", "identity-verification", "kyc"]
 }

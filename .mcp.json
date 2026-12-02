@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "doc-cheap": {
+      "type": "http",
+      "url": "https://mcp.doc.cheap/mcp"
+    }
+  }
+}

@@ -92,7 +92,7 @@ What it also buys is retry control and a place to put a failure, both of which
 stay inside your system.
 
 Put your own identifier in `reference`. It is echoed back in `meta.reference`,
-so the worker's result carries the job it belongs to.
+and the worker's result then carries the job it belongs to.
 
 ## Bound your concurrency
 

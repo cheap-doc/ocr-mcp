@@ -5,6 +5,7 @@ type: reference
 keyword: api versioning policy
 nav: Versioning
 section: Reference
+robots: noindex,follow
 verified: 1.0.2
 ---
 
